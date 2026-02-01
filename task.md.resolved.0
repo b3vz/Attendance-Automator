@@ -1,0 +1,24 @@
+# Automated Attendance System Checklist
+
+## Phase 1: Design & Planning
+- [x] Design "Sosyal" HTML Email Template
+    - [x] Add "Brief Explanation" request
+    - [x] Update Footer with correct organization name
+- [ ] Get Google Sheet Column Headers from User
+- [ ] Finalize Implementation Plan
+
+## Phase 2: Development (Google Apps Script)
+- [ ] Create `Code.gs` for backend logic
+    - [ ] Implement `doGet` for Web App
+    - [ ] Implement `processFile` for CSV parsing
+    - [ ] Implement `sendMemos` with Gmail Alias support
+- [ ] Create `index.html` for the Upload UI
+- [ ] Setup Google Sheet Database Tabs (`MasterList`, `AttendanceLog`)
+
+## Phase 3: Dashboard & Analytics
+- [ ] Connect Google Sheet to Looker Studio
+- [ ] Create simple charts (Absence Trends)
+
+## Phase 4: Verification
+- [ ] Manual Test with Dummy Data
+- [ ] Verify Email Formatting in Outlook/Gmail

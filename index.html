@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+    <base target="_top">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #2c3e50;
+            --accent: #3498db;
+            --bg: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg);
+            color: #333;
+            display: flex;
+            justify-content: center;
+            padding-top: 50px;
+        }
+
+        .container {
+            background: white;
+            width: 500px;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+        }
+
+        h2 {
+            color: var(--primary);
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        p.subtitle {
+            color: #888;
+            font-size: 14px;
+            margin-top: 0;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: #555;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        input,
+        select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            font-size: 14px;
+            box-sizing: border-box;
+        }
+
+        .file-drop-area {
+            border: 2px dashed #ddd;
+            padding: 30px;
+            text-align: center;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #fafafa;
+        }
+
+        .file-drop-area:hover {
+            border-color: var(--accent);
+            background: #f0f7ff;
+        }
+
+        .file-msg {
+            color: #777;
+            font-size: 14px;
+        }
+
+        button {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            width: 100%;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 16px;
+            transition: 0.2s;
+        }
+
+        button:hover {
+            background: #1a252f;
+            transform: translateY(-1px);
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        #previewSection {
+            margin-top: 30px;
+            border-top: 1px solid #eee;
+            padding-top: 20px;
+            display: none;
+        }
+
+        .stat-box {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .stat {
+            flex: 1;
+            background: #eee;
+            padding: 15px;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .stat h3 {
+            margin: 0;
+            font-size: 24px;
+            color: var(--primary);
+        }
+
+        .stat span {
+            font-size: 12px;
+            color: #777;
+        }
+
+        .list-container {
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #eee;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        .list-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+            font-size: 13px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .list-item:last-child {
+            border-bottom: none;
+        }
+
+        .status-badge {
+            background: #ffebee;
+            color: #c62828;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .loader {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid var(--primary);
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+            display: none;
+        }
+
+        @keyframes spin {
+            0% {
+                transform: rotate(0deg);
+            }
+
+            100% {
+                transform: rotate(360deg);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <h2>Attendance Automator</h2>
+        <p class="subtitle">Upload Zoom Report to process memos</p>
+        <br>
+
+        <div class="form-group">
+            <label>Meeting Date</label>
+            <input type="date" id="meetingDate" value="<?!= new Date().toISOString().substr(0, 10) ?>">
+        </div>
+
+        <div class="form-group">
+            <label>Group / Meeting Type</label>
+            <select id="meetingType">
+                <option value="Saturday Finance">Saturday Finance Team</option>
+                <option value="Monday Servants">Monday Servants/Trainees</option>
+                <option value="All">All Groups (Master List)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Zoom CSV Report</label>
+            <div class="file-drop-area" onclick="document.getElementById('fileInput').click()">
+                <span class="file-msg">Click to upload CSV</span>
+                <input type="file" id="fileInput" accept=".csv" hidden>
+            </div>
+            <div id="fileName" style="text-align:center; font-size:12px; margin-top:5px; color:#3498db;"></div>
+        </div>
+
+        <button id="processBtn" onclick="processUpload()">Generate Report</button>
+        <div class="loader" id="loader"></div>
+
+        <!-- Preview Section -->
+        <div id="previewSection">
+            <label>Summary Preview</label>
+            <div class="stat-box">
+                <div class="stat">
+                    <h3 id="statTotal">0</h3><span>Total</span>
+                </div>
+                <div class="stat">
+                    <h3 id="statPresent" style="color:#2ecc71">0</h3><span>Present</span>
+                </div>
+                <div class="stat">
+                    <h3 id="statAbsent" style="color:#e74c3c">0</h3><span>Absent</span>
+                </div>
+            </div>
+
+            <label>Absentees to be Notified</label>
+            <div class="list-container" id="absentList">
+                <!-- Items will be injected here -->
+            </div>
+
+            <button id="sendBtn" style="background:#e74c3c;" onclick="sendMemos()">SEND MEMOS NOW</button>
+        </div>
+    </div>
+
+    <script>
+        let fileData = null;
+        let absenteesPayload = [];
+
+        document.getElementById('fileInput').addEventListener('change', function (e) {
+            let file = e.target.files[0];
+            if (!file) return;
+            document.getElementById('fileName').innerText = file.name;
+
+            let reader = new FileReader();
+            reader.onload = function (e) {
+                fileData = {
+                    data: e.target.result.split(',')[1],
+                    mimeType: file.type,
+                    name: file.name
+                };
+            };
+            reader.readAsDataURL(file);
+        });
+
+        function processUpload() {
+            if (!fileData) { alert('Please upload a CSV file first.'); return; }
+
+            document.getElementById('loader').style.display = 'block';
+            document.getElementById('processBtn').style.display = 'none';
+
+            let meetingType = document.getElementById('meetingType').value;
+            let meetingDate = document.getElementById('meetingDate').value;
+
+            google.script.run
+                .withSuccessHandler(showPreview)
+                .withFailureHandler(handleError)
+                .processFile(fileData, meetingType, meetingDate);
+        }
+
+        function showPreview(result) {
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('processBtn').style.display = 'block';
+
+            if (!result.success) {
+                alert('Error: ' + result.error);
+                return;
+            }
+
+            document.getElementById('previewSection').style.display = 'block';
+            document.getElementById('statTotal').innerText = result.summary.total;
+            document.getElementById('statPresent').innerText = result.summary.present;
+            document.getElementById('statAbsent').innerText = result.summary.absent;
+
+            let listHtml = '';
+            absenteesPayload = result.summary.absenteesList;
+
+            if (absenteesPayload.length === 0) {
+                listHtml = '<div style="padding:10px; text-align:center; color:#ccc;">No absentees! Good job.</div>';
+                document.getElementById('sendBtn').style.display = 'none';
+            } else {
+                absenteesPayload.forEach(p => {
+                    listHtml += `<div class="list-item"><span>${p.name}</span><span class="status-badge">Absent</span></div>`;
+                });
+                document.getElementById('sendBtn').style.display = 'block';
+            }
+            document.getElementById('absentList').innerHTML = listHtml;
+        }
+
+        function sendMemos() {
+            if (!confirm('Are you sure you want to send emails to ' + absenteesPayload.length + ' people?')) return;
+
+            document.getElementById('sendBtn').innerText = 'Sending...';
+            document.getElementById('sendBtn').disabled = true;
+
+            google.script.run
+                .withSuccessHandler(function (res) {
+                    alert(res);
+                    document.getElementById('sendBtn').innerText = 'SENT!';
+                })
+                .withFailureHandler(handleError)
+                .sendMemosBatch(absenteesPayload);
+        }
+
+        function handleError(e) {
+            alert('System Error: ' + e);
+            document.getElementById('loader').style.display = 'none';
+            document.getElementById('processBtn').style.display = 'block';
+        }
+    </script>
+</body>
+
+</html>
